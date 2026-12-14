@@ -1,2 +1,3 @@
-# patron-rehber
-Patron Erkek Kuaförü personel ürün rehberi
+# Patron ürün rehberi
+
+Patron Erkek Kuaförü personeli için aranabilir ürün rehberi.
