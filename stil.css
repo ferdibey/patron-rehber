@@ -66,6 +66,8 @@ nav a[aria-current=page]{color:#fff;box-shadow:inset 0 3px 0 #d6b08d}
 .satir::after{content:"";flex:none;width:8px;height:8px;border-right:2px solid var(--soluk);border-top:2px solid var(--soluk);transform:rotate(45deg);margin-right:4px}
 .satir img{flex:none;width:58px;height:58px;border-radius:10px;background:#fff;object-fit:contain;border:1px solid var(--cizgi)}
 .ilk{color:var(--deri);font-size:14px;font-weight:600}
+.fiyat{display:block;margin-top:3px;font-weight:600;line-height:1.3}
+.kunye .fiyat{margin-top:7px;color:var(--yazi);font-size:20px}
 .daha{display:block;width:100%;min-height:50px;border:0;background:none;color:var(--deri);font-weight:600;text-align:left;padding:0;cursor:pointer}
 
 /* ayrıntı sayfaları */
@@ -118,6 +120,20 @@ nav a[aria-current=page]{color:#fff;box-shadow:inset 0 3px 0 #d6b08d}
 .cevir label:focus-within{outline:2px solid #dba981}
 .cevir a{color:#d6b08d}
 @media (orientation:landscape) and (max-height:520px){.sayfa{overflow-y:auto}.sayfa img{position:static;display:block;margin:0 auto;width:min(100%,720px);height:auto}}
+
+/* fiyat listesi: kitapçık sayfası gibi açık renk kâğıt, telefonda tek ekrana sığacak kadar büyür */
+.fiyatta{padding-bottom:calc(62px + env(safe-area-inset-bottom,0px));background:#33372d}
+.fiyatta header{display:none}
+.fiyatta main{max-width:560px;padding:env(safe-area-inset-top,0px) 0 0}
+.kagit{--em:clamp(15px,calc((100vh - 62px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))/47),19px);--em:clamp(15px,calc((100dvh - 62px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))/47),19px);font-size:var(--em);line-height:1.22;background:#f6f4ee;color:#2b2d26;padding:.9em 20px .8em;min-height:calc(100vh - 62px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));min-height:calc(100dvh - 62px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
+.kagitbas{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.kagitbas a{flex:none;display:flex;align-items:center;justify-content:center;min-width:56px;height:44px;border:1px solid #cfcdbf;border-radius:10px;color:#7a4e33;font-weight:600;font-size:15px}
+.kagit .ust{color:#7a4e33;font-weight:600;font-size:.82em}
+.kagit h1{color:#23261f;font-size:1.95em;white-space:nowrap}
+.kagit h2{color:#7a4e33;font-size:1.32em;line-height:1.1;margin:.5em 0 .16em}
+.kagit dl>div{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:.09em 0 .11em;border-top:1px solid #d9d7cb}
+.kagit dd{flex:none;font-weight:600;font-variant-numeric:tabular-nums}
+.kdv{margin-top:.6em;color:#5c5d53;font-size:.9em}
 
 /* liste */
 .kutu{display:flex;align-items:flex-start;gap:14px;padding:13px 0;cursor:pointer}

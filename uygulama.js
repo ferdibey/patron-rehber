@@ -1,7 +1,7 @@
 {
 const $=s=>document.querySelector(s);
 const ekran=$('#ekran'),soru=$('#soru'),sil=$('#sil');
-const ara=aramaKur(belgeleriHazirla({URUN,KAT,TUTUS,KITAP,ANLAR,LISTE,KURAL}));
+const ara=aramaKur(belgeleriHazirla({URUN,KAT,TUTUS,KITAP,ANLAR,LISTE,KURAL,FIYAT,urunFiyat}));
 const urunBul=Object.fromEntries(URUN.map(x=>[x.id,x]));
 const bul=(l,id)=>l.find(x=>x.id===id);
 // Markalar ürün listesindeki sırayla; yeni marka eklenince kendiliğinden çıkar
@@ -12,8 +12,8 @@ try{localStorage.removeItem('patron-rehber')}catch(e){} // eski sürüm son aram
 
 /* parçalar */
 const nokta=t=>`<span><span class="nokta" aria-hidden="true">${[1,2,3,4,5].map(n=>`<i class="${n<=t?'dolu':''}"></i>`).join('')}</span>${TUTUS[t]} tutuş</span>`;
-const satir=(yol,ad,alt,on='')=>`<a class="satir" href="#${yol}">${on}<span><b>${ad}</b>${alt?`<small>${alt}</small>`:''}</span></a>`;
-const urunSatir=(x,t,markasiz)=>satir('urun-'+x.id,isaretle(x.ad,t),(x.ilk?'<span class="ilk">Salonun ilk tercihi</span> · ':'')+(markasiz?'':isaretle(x.marka,t)+' · ')+isaretle(x.tutus?`${TUTUS[x.tutus]} tutuş, ${(x.gorunum||'').toLocaleLowerCase('tr')}`:x.ne,t),`<img src="img/${x.id}.jpg" alt="" width="58" height="58" loading="lazy">`);
+const satir=(yol,ad,alt,on='',fiyat='')=>`<a class="satir" href="#${yol}">${on}<span><b>${ad}</b>${alt?`<small>${alt}</small>`:''}${fiyat?`<span class="fiyat">${fiyat}</span>`:''}</span></a>`;
+const urunSatir=(x,t,markasiz)=>satir('urun-'+x.id,isaretle(x.ad,t),(x.ilk?'<span class="ilk">Salonun ilk tercihi</span> · ':'')+(markasiz?'':isaretle(x.marka,t)+' · ')+isaretle(x.tutus?`${TUTUS[x.tutus]} tutuş, ${(x.gorunum||'').toLocaleLowerCase('tr')}`:x.ne,t),`<img src="img/${x.id}.jpg" alt="" width="58" height="58" loading="lazy">`,urunFiyat(x));
 const sirali=l=>`<ol class="adim">${l.map((x,i)=>`<li><span class="n">${i+1}</span><span>${kacis(x)}</span></li>`).join('')}</ol>`;
 const BLOK={
  h:b=>`<h2>${kacis(b.h)}</h2>`,
@@ -28,11 +28,11 @@ const E={
   <h2>Hizmet kitapçığı</h2><a class="kapak" href="#kitap"><img src="kitap/kapak.jpg" alt="" width="84" height="119"><span><b>Hizmet anlayışımız</b><small>${KITAP.length} sayfa</small></span></a>`,
  urunler:()=>`<h1>Ürünler</h1><div class="satirlar" style="margin-top:14px">${MARKA.map(m=>satir('marka-'+m.id,kacis(m.ad),`${m.urun.length} ürün · ${siraliKat(m.urun).map(k=>KAT[k]).join(', ')}`,`<img src="img/${(m.urun.find(x=>x.ilk)||m.urun[0]).id}.jpg" alt="" width="58" height="58">`)).join('')}</div>
   <h2>Nasıl uygulanır?</h2><div class="satirlar">${KURAL.map(k=>satir('kural-'+k.id,kacis(k.ad),kacis(k.oz))).join('')}</div>
-  <div class="dip"><b>Rehbere eklenecekler</b><ul>${EKLENECEK.map(x=>`<li>${kacis(x)}</li>`).join('')}</ul><p style="margin-top:12px">Ürün fiyatları salondaki güncel fiyat listelerindedir. Rehber: Aralık 2026.</p></div>`,
+  <div class="dip"><b>Rehbere eklenecekler</b><ul>${EKLENECEK.map(x=>`<li>${kacis(x)}</li>`).join('')}</ul><p style="margin-top:12px">Ürün fiyatlarına KDV dahildir. Rehber: Aralık 2026.</p></div>`,
  marka(id){const m=bul(MARKA,id);if(!m)return;const k=siraliKat(m.urun);
   return`${geri()}<h1>${kacis(m.ad)}</h1>${k.map(t=>{const l=m.urun.filter(x=>x.kat===t).sort((a,b)=>(b.ilk||0)-(a.ilk||0));return(k.length>1?`<h2>${KAT[t]}</h2>`:'')+`<div class="satirlar"${k.length>1?'':' style="margin-top:14px"'}>${l.map(x=>urunSatir(x,null,true)).join('')}</div>`}).join('')}`},
  ihtiyac(id){const x=bul(IHTIYAC,id);if(!x)return;return`${geri()}<h1>${kacis(x.ad)}</h1>${x.not?`<p class="alt">${kacis(x.not)}</p>`:''}<div class="satirlar" style="margin-top:14px">${x.urun.map(i=>urunSatir(urunBul[i])).join('')}</div>`},
- urun(id){const x=urunBul[id];if(!x)return;return`${geri()}<div class="kunye"><button type="button" data-buyut aria-label="Fotoğrafı büyüt"><img src="img/${x.id}.jpg" alt="${kacis(x.marka+' '+x.ad)}" width="128" height="128"></button><div><p class="marka">${kacis(x.marka)}</p><h1>${kacis(x.ad)}</h1><p>${kacis(KAT[x.kat]+' · '+x.boyut)}</p>${x.ilk?'<p class="ilk">Salonun ilk tercihi</p>':''}</div></div>
+ urun(id){const x=urunBul[id];if(!x)return;return`${geri()}<div class="kunye"><button type="button" data-buyut aria-label="Fotoğrafı büyüt"><img src="img/${x.id}.jpg" alt="${kacis(x.marka+' '+x.ad)}" width="128" height="128"></button><div><p class="marka">${kacis(x.marka)}</p><h1>${kacis(x.ad)}</h1><p>${kacis(KAT[x.kat]+' · '+x.boyut)}</p>${x.ilk?'<p class="ilk">Salonun ilk tercihi</p>':''}${urunFiyat(x)?`<p class="fiyat">${urunFiyat(x)}</p>`:''}</div></div>
   ${x.tutus||x.gorunum?`<div class="olcu">${x.tutus?nokta(x.tutus):''}${x.gorunum?`<span>Görünüm: <b>${kacis(x.gorunum)}</b></span>`:''}</div>`:''}
   <p class="ne">${kacis(x.ne)}</p>
   <div class="metin"><h2>Kime?</h2><p>${kacis(x.kime)}</p>${x.tip?`<p><b>${TIP[x.kat]}:</b> ${kacis(x.tip)}</p>`:''}<h2>Nasıl kullanılır?</h2>${sirali(x.adim)}${x.dikkat?`<div class="dikkat"><b>Dikkat:</b> ${kacis(x.dikkat)}</div>`:''}</div>`},
@@ -42,16 +42,18 @@ const E={
   if(id){const n=+id;if(!KITAP[n-1])return;sayfa=n}
   return`<div class="kitap">${id?geri():''}<div class="sayfalar" tabindex="0" aria-label="Hizmet anlayışımız kitapçığı">${KITAP.map((x,i)=>`<div class="sayfa"><img data-src="kitap/${String(i+1).padStart(2,'0')}.${x.r||'png'}" alt="${i+1}. sayfa: ${kacis(x.ad)}" width="1240" height="1760" decoding="async"></div>`).join('')}</div>
   <div class="cevir"><button type="button" data-cevir="-1" aria-label="Önceki sayfa"></button><label><span aria-hidden="true"></span><select id="sayfa" aria-label="Sayfa seç">${KITAP.map((x,i)=>`<option value="${i+1}">${i+1}. ${kacis(x.ad)}</option>`).join('')}</select></label><button type="button" data-cevir="1" aria-label="Sonraki sayfa"></button>${cerceve?'':'<a href="kitap/Patron-Hizmet-Anlayisimiz.pdf" target="_blank" rel="noopener">PDF</a>'}</div></div>`},
+ // Fiyat listesi: kitapçık sayfası gibi tek sayfa, PDF'i aynı veriden çıkar
+ fiyatlar:()=>`<div class="kagit"><div class="kagitbas"><div><p class="ust">Patron Erkek Kuaförü</p><h1>Fiyat listesi</h1></div>${cerceve?'':'<a href="fiyat/Patron-Fiyat-Listesi.pdf" target="_blank" rel="noopener">PDF</a>'}</div>${FIYAT.map(b=>`<h2>${kacis(b.ad)}</h2><dl>${b.m.map(([a,f])=>`<div><dt>${kacis(a)}</dt><dd>${kacis(f)}</dd></div>`).join('')}</dl>`).join('')}<p class="kdv">Tüm fiyatlara KDV dahildir.</p></div>`,
  liste(){const t=isler();return`<h1>Günlük liste</h1><p class="alt">İşaretler yalnız bu telefonda durur, ertesi gün sıfırlanır.</p>${LISTE.map(l=>`<div class="listebas"><h2>${kacis(l.ad)}</h2>${l.tekrar?`<button type="button" data-sifirla="${l.id}">${kacis(l.tekrar)}</button>`:''}</div><div class="satirlar">${l.m.map((m,i)=>`<label class="kutu"><input type="checkbox" data-is="${l.id}-${i}"${t[l.id+'-'+i]?' checked':''}><span>${kacis(m)}</span></label>`).join('')}</div>`).join('')}`},
  ara(){
   const q=soru.value.trim();if(q.length<2)return E.ana();
   const r=ara(q);
   if(!r.sonuc.length)return`<h1>Sonuç yok</h1><p class="alt">“${kacis(q)}” rehberde geçmiyor. Daha kısa yaz ya da birini dene:</p><div class="dugmeler" style="margin-top:14px">${['kepek','mat','sakal','gecikme','mini bakım'].map(x=>`<button type="button" data-soru="${x}">${x}</button>`).join('')}</div>`;
-  const g={kitap:[],urun:[]};for(const s of r.sonuc)g[s.tur].push(s);
-  const ciz=s=>s.tip==='urun'?urunSatir(s.x,r.terimler):satir(s.yol,isaretle(s.x.ad,r.terimler),s.tip==='kitap'?`Kitapçık, ${s.s}. sayfa`:s.tip==='liste'?'Günlük liste':isaretle(s.x.oz,r.terimler));
+  const g={kitap:[],urun:[],fiyat:[]};for(const s of r.sonuc)g[s.tur].push(s);
+  const ciz=s=>s.tip==='urun'?urunSatir(s.x,r.terimler):satir(s.yol,isaretle(s.x.ad,r.terimler),s.tip==='kitap'?`Kitapçık, ${s.s}. sayfa`:s.tip==='liste'?'Günlük liste':s.tip==='fiyat'?(s.x.f||'Hizmet fiyatları, tek sayfa'):isaretle(s.x.oz,r.terimler));
   const bolum=k=>{const l=g[k];if(!l.length)return'';const n=acik[k]?l.length:l.length>9?8:l.length;
-   return`<h2>${k==='urun'?'Ürünler':'Kitapçık ve liste'}</h2><div class="satirlar">${l.slice(0,n).map(ciz).join('')}${n<l.length?`<button type="button" class="daha" data-daha="${k}">${l.length-n} sonuç daha göster</button>`:''}</div>`};
-  const once=(g.kitap[0]?.p||0)>=(g.urun[0]?.p||0)?['kitap','urun']:['urun','kitap'];
+   return`<h2>${{urun:'Ürünler',kitap:'Kitapçık ve liste',fiyat:'Fiyatlar'}[k]}</h2><div class="satirlar">${l.slice(0,n).map(ciz).join('')}${n<l.length?`<button type="button" class="daha" data-daha="${k}">${l.length-n} sonuç daha göster</button>`:''}</div>`};
+  const once=['kitap','urun','fiyat'].sort((a,b)=>(g[b][0]?.p||0)-(g[a][0]?.p||0)); // eşitlikte sıra korunur
   return(r.yakin?'<p class="alt" style="margin:0 0 -14px">Tam eşleşme yok, en yakınları:</p>':'')+once.map(bolum).join('')}
 };
 let acik={};
@@ -77,10 +79,10 @@ const isler=()=>{const k=depo.al('patron-liste');return k&&k.g===bugun()&&k.t||{
 
 /* gezinme */
 const yolda=()=>(location.hash||'#ana').slice(1);
-const adi=y=>{const [t,...k]=y.split('-'),id=k.join('-');return y==='ara'?'Arama':({ana:'Ana sayfa',urunler:'Ürünler',liste:'Liste'})[y]||(t==='kitap'?'Kitapçık':(bul(({urun:URUN,marka:MARKA,kural:KURAL,ihtiyac:IHTIYAC})[t]||[],id)||{}).ad)};
+const adi=y=>{const [t,...k]=y.split('-'),id=k.join('-');return y==='ara'?'Arama':({ana:'Ana sayfa',urunler:'Ürünler',fiyatlar:'Fiyatlar',liste:'Liste'})[y]||(t==='kitap'?'Kitapçık':(bul(({urun:URUN,marka:MARKA,kural:KURAL,ihtiyac:IHTIYAC})[t]||[],id)||{}).ad)};
 const ust=y=>y.startsWith('urun-')&&urunBul[y.slice(5)]?'marka-'+markaId(urunBul[y.slice(5)].marka):/^(marka|kural)-/.test(y)?'urunler':y.startsWith('kitap-')?'kitap':'ana';
 const sekmesi=y=>y==='ara'?'':KOK.includes(y)?y:/^(urun|marka|kural)-/.test(y)?'urunler':ust(y);
-const KOK=['ana','urunler','kitap','liste'];const iz=[];const yer={};let simdi='';
+const KOK=['ana','urunler','fiyatlar','kitap','liste'];const iz=[];const yer={};let simdi='';
 const onceki=()=>iz.length>1?iz[iz.length-2]:ust(simdi);
 const geri=()=>{const a=adi(onceki())||'Geri';return`<button type="button" class="geri" data-geri>${kacis(a)}</button>`};
 const cerceve=(()=>{try{return window.top!==window}catch(e){return true}})();
@@ -90,7 +92,7 @@ function ciz(kaydir){
  const h=E[t]&&E[t](id);
  if(!h){iz.length=0;simdi='ana';iz.push('ana');try{history.replaceState(null,'','#ana')}catch(e){}ekran.innerHTML=E.ana()}else ekran.innerHTML=h;
  const sekme=sekmesi(simdi);
- document.body.classList.toggle('kitapta',sekme==='kitap');
+ document.body.classList.toggle('kitapta',sekme==='kitap');document.body.classList.toggle('fiyatta',sekme==='fiyatlar');
  document.querySelectorAll('nav a').forEach(a=>a.dataset.sekme===sekme?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
  if(kaydir!==undefined)window.scrollTo(0,kaydir);
  if(sekme==='kitap')kitapKur();

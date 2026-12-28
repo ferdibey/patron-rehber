@@ -35,14 +35,17 @@ function aramaKur(belgeler){
  };
 }
 // Uygulamadaki her şeyi aranabilir belgelere çevirir
-function belgeleriHazirla({URUN,KAT,TUTUS,KITAP,ANLAR,LISTE,KURAL}){
+function belgeleriHazirla({URUN,KAT,TUTUS,KITAP,ANLAR,LISTE,KURAL,FIYAT,urunFiyat}){
+ const FIYATSOR='fiyat fiyatı fiyatları kaç tl lira ne kadar';
  const duz=bl=>bl.map(b=>Object.values(b).flat(4).join(' ')).join(' ');
  return[
   ...ANLAR.map(x=>({yol:'kitap-'+x.s,s:x.s,tur:'kitap',tip:'kitap',x,alan:[[x.ad,10],[x.ara,8]]})),
   ...KITAP.map((x,i)=>({yol:'kitap-'+(i+1),s:i+1,tur:'kitap',tip:'kitap',x,alan:[[x.ad,10],[x.ara||'',8]]})),
   ...LISTE.map(x=>({yol:'liste',tur:'kitap',tip:'liste',x,alan:[[x.ad+' günlük kontrol listesi',7],[x.m.join(' '),2]]})),
+  {yol:'fiyatlar',tur:'fiyat',tip:'fiyat',x:{ad:'Fiyat listesi'},alan:[['Fiyat listesi hizmet tıraş bakım',10],[FIYATSOR,10]]},
+  ...FIYAT.flatMap(b=>b.m.map(([ad,f])=>({yol:'fiyatlar',tur:'fiyat',tip:'fiyat',x:{ad:/ oda/.test(b.ad)?'Özel oda, '+ad:ad,f},alan:[[ad+(/ oda/.test(b.ad)?' özel oda tıraşı vip':''),9],[FIYATSOR+' listesi',1]]}))),
   ...KURAL.map(x=>({yol:'kural-'+x.id,tur:'urun',tip:'kural',x,alan:[[x.ad,9],[x.ara,6],[x.oz,4],[duz(x.bl),2]]})),
-  ...URUN.map(x=>({yol:'urun-'+x.id,tur:'urun',tip:'urun',x,ilk:x.ilk,alan:[[x.ad,10],[x.marka,8],[x.ek||'',7],[KAT[x.kat]+' '+(x.gorunum||'')+' '+(x.boyut||''),6],[x.ne+' '+(x.tutus?TUTUS[x.tutus]+' tutuş':''),5],[x.kimeKisa+' '+(x.kullanimKisa||''),4],[[x.tip,x.kime].join(' '),3],[[...(x.adim||[]),x.dikkat||''].join(' '),1]]}))
+  ...URUN.map(x=>({yol:'urun-'+x.id,tur:'urun',tip:'urun',x,ilk:x.ilk,alan:[[x.ad,10],[x.marka,8],[x.ek||'',7],[KAT[x.kat]+' '+(x.gorunum||'')+' '+(x.boyut||''),6],[x.ne+' '+(x.tutus?TUTUS[x.tutus]+' tutuş':''),5],[x.kimeKisa+' '+(x.kullanimKisa||''),4],[[x.tip,x.kime].join(' '),3],[[...(x.adim||[]),x.dikkat||''].join(' '),1],[urunFiyat(x)?FIYATSOR:'',.5]]}))
  ];
 }
 // Eşleşen kelimeleri işaretler; metni güvenli hale getirir
