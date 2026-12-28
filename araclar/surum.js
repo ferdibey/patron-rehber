@@ -6,5 +6,5 @@ const gez=d=>fs.readdirSync(path.join(S,d),{withFileTypes:true}).filter(f=>!f.na
 const dosya=gez('').filter(f=>f!=='sw.js'&&f!=='README.md').sort();
 const h=crypto.createHash('sha256');for(const f of dosya){h.update(f);h.update(fs.readFileSync(path.join(S,f)))}
 const surum=h.digest('hex').slice(0,10);
-const sw=fs.readFileSync(path.join(__dirname,'sw-sablon.js'),'utf8').replace('__SURUM__',surum).replace('__DOSYA__',JSON.stringify(['./',...dosya]));
+const sw=fs.readFileSync(path.join(__dirname,'sw-sablon.js'),'utf8').replace('__SURUM__',surum).replace('__DOSYA__',JSON.stringify(['./',...dosya.filter(f=>!f.endsWith('.pdf'))]));
 fs.writeFileSync(path.join(S,'sw.js'),sw);console.log(surum,dosya.length,'dosya');

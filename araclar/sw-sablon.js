@@ -12,6 +12,6 @@ self.addEventListener('activate',e=>e.waitUntil((async()=>{
 // Önce telefondaki kopya: zayıf internette de hemen açılır. Yeni sürüm arkada iner.
 self.addEventListener('fetch',e=>{
  const u=new URL(e.request.url);
- if(e.request.method!=='GET'||u.origin!==self.location.origin)return;
+ if(e.request.method!=='GET'||u.origin!==self.location.origin||u.pathname.endsWith('.pdf'))return; // PDF doğrudan açılır
  e.respondWith(caches.open(SURUM).then(c=>c.match(e.request.mode==='navigate'?'./':e.request,{ignoreSearch:true})).then(r=>r||fetch(e.request)));
 });

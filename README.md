@@ -1,9 +1,6 @@
-# Patron Rehber
+Patron Rehber: Patron Erkek Kuaförü ekibinin telefonda kullandığı ürün rehberi, hizmet kitapçığı ve günlük liste.
 
-Patron Erkek Kuaförü ekibi için telefonda kullanılan ürün ve hizmet rehberi.
-
-- `urunler.js`: ürünler, `hizmet.js`: hizmet konuları, gerçek durumlar, günlük liste ve uygulama kuralları
-- `arama.js`: arama, `uygulama.js`: ekranlar, `stil.css`: görünüm
-- Bir şey değişince yayından önce `node araclar/surum.js` çalıştırılır; telefonlar yeni sürümü böyle anlar.
-
-Bu depo herkese açıktır; ekip içinde kalması gereken bilgi buraya yazılmaz.
+- Ürün eklemek ya da değiştirmek: `urunler.js` (fotoğraf `img/<id>.jpg`). Yeni marka ürünler sayfasında kendiliğinden çıkar.
+- Günlük liste ve uygulama kuralları: `kitap.js`.
+- Kitapçık: sayfa resimleri ve PDF `kitap/` klasöründe, başlıklar ve sayfa numaraları `kitap.js` içinde.
+- Her değişiklikten sonra `node araclar/surum.js` çalıştır; telefonlar yeni sürümü bundan anlar.

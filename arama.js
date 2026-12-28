@@ -9,6 +9,8 @@ const govde=k=>{let w=k;for(let t=0;t<3;t++){const e=EKLER.find(x=>w.endsWith(x)
  return w.replace(/g$/,'k').replace(/b$/,'p').replace(/d$/,'t')};
 const birHata=(a,b)=>{if(Math.abs(a.length-b.length)>1||a===b)return a===b;let i=0,j=0,h=0;while(i<a.length&&j<b.length){if(a[i]===b[j]){i++;j++;continue}if(++h>1)return false;if(a.length>b.length)i++;else if(b.length>a.length)j++;else{i++;j++}}return h+(a.length-i)+(b.length-j)<=1};
 
+// Marka adından adres: L'Oréal Tecni.Art → loreal-tecni-art
+const markaId=ad=>kelimeler(ad).join('-');
 // belge: {yol,tur,alan:[[metin,ağırlık],...]}  →  kur() her kelimenin en yüksek ağırlığını tutar
 function aramaKur(belgeler){
  const D=belgeler.map((b,sira)=>{const k=new Map();for(const [m,a] of b.alan)for(const w of kelimeler(m))if((k.get(w)||0)<a)k.set(w,a);
@@ -33,12 +35,12 @@ function aramaKur(belgeler){
  };
 }
 // Uygulamadaki her şeyi aranabilir belgelere çevirir
-function belgeleriHazirla({URUN,KAT,TUTUS,HIZMET,DURUM,LISTE,KURAL}){
+function belgeleriHazirla({URUN,KAT,TUTUS,KITAP,ANLAR,LISTE,KURAL}){
  const duz=bl=>bl.map(b=>Object.values(b).flat(4).join(' ')).join(' ');
  return[
-  ...DURUM.map(x=>({yol:'durum-'+x.id,tur:'hizmet',tip:'durum',x,alan:[[x.ad,10],[x.ara,8],[x.p+' '+(x.soyle||''),3]]})),
-  ...HIZMET.map(x=>({yol:'hizmet-'+x.id,tur:'hizmet',tip:'hizmet',x,alan:[[x.ad,10],[x.ara,8],[x.oz,5],[duz(x.bl),3]]})),
-  ...LISTE.map(x=>({yol:'liste',tur:'hizmet',tip:'liste',x,alan:[[x.ad+' günlük kontrol listesi',7],[x.m.join(' '),2]]})),
+  ...ANLAR.map(x=>({yol:'kitap-'+x.s,s:x.s,tur:'kitap',tip:'kitap',x,alan:[[x.ad,10],[x.ara,8]]})),
+  ...KITAP.map((x,i)=>({yol:'kitap-'+(i+1),s:i+1,tur:'kitap',tip:'kitap',x,alan:[[x.ad,10],[x.ara||'',8]]})),
+  ...LISTE.map(x=>({yol:'liste',tur:'kitap',tip:'liste',x,alan:[[x.ad+' günlük kontrol listesi',7],[x.m.join(' '),2]]})),
   ...KURAL.map(x=>({yol:'kural-'+x.id,tur:'urun',tip:'kural',x,alan:[[x.ad,9],[x.ara,6],[x.oz,4],[duz(x.bl),2]]})),
   ...URUN.map(x=>({yol:'urun-'+x.id,tur:'urun',tip:'urun',x,ilk:x.ilk,alan:[[x.ad,10],[x.marka,8],[x.ek||'',7],[KAT[x.kat]+' '+(x.gorunum||'')+' '+(x.boyut||''),6],[x.ne+' '+(x.tutus?TUTUS[x.tutus]+' tutuş':''),5],[x.kimeKisa+' '+(x.kullanimKisa||''),4],[[x.tip,x.kime].join(' '),3],[[...(x.adim||[]),x.dikkat||''].join(' '),1]]}))
  ];
@@ -51,4 +53,4 @@ function isaretle(metin,terimler){
  return String(metin).split(/([^\s.,;:!?()“”"\/–-]+)/).map((p,i)=>{if(i%2===0)return kacis(p);const w=sade(p),g=govde(w);
   const e=tg.some(([t,s])=>w===t||(t.length>=2&&w.startsWith(t))||(t.length>=4&&g===s));return e?'<mark>'+kacis(p)+'</mark>':kacis(p)}).join('');
 }
-if(typeof module!=='undefined')module.exports={sade,govde,kelimeler,aramaKur,belgeleriHazirla,isaretle,birHata};
+if(typeof module!=='undefined')module.exports={sade,govde,kelimeler,aramaKur,belgeleriHazirla,isaretle,birHata,markaId};
