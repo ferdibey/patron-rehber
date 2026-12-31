@@ -9,9 +9,39 @@ const FIYAT=[
  {ad:'Ekstralar',m:[['Keratin','2.000 TL’den'],['Perma','5.000 TL’den']]}
 ];
 // Ürünler: markanın bütün ürünleri tek fiyatsa marka adıyla yaz.
-// Bir ürün farklıysa URUN_FIYAT'a kimliğiyle yaz ('davines-momo':1500); fiyatı bilinmeyen null kalır ve ekranda çıkmaz.
+// Farklıysa URUN_FIYAT'a kimliğiyle yaz: tek fiyat sayı, birden çok boy ya da ürün [ad, fiyat] listesi olur.
+// Davines, Silhouette ve aşağıdaki Proraso fiyatları 31 Aralık 2026'da Ferdi'nin gönderdiği listelerden.
 const MARKA_FIYAT={'Uppercut Deluxe':2000,'Tenax':850,"L'Oréal Tecni.Art":1100,"L'Oréal Professionnel":2000,'Proraso':850};
-const URUN_FIYAT={'proraso-klasik-metal-set-ve-beard-kit':null};
+const URUN_FIYAT={
+ 'schwarzkopf-silhouette':1200,
+ 'davines-this-is-a-curl-building-serum':2000,
+ 'davines-this-is-a-curl-gel-oil':2000,
+ 'davines-love-curl-cream':2600,
+ 'davines-solu':[['Şampuan, 250 ml',1900],['Şampuan, 1000 ml',5900]],
+ 'davines-momo':[['Şampuan, 250 ml',1900],['Şampuan, 1000 ml',5900]],
+ 'davines-nounou':[['Şampuan, 250 ml',1900],['Şampuan, 1000 ml',5900],['Saç maskesi, 250 ml',2900],['Saç maskesi, 1000 ml',9000]],
+ 'davines-volu':[['Şampuan, 250 ml',1900],['Şampuan, 1000 ml',5900],['Hair Mist, 250 ml',2600]],
+ 'davines-melu':[['Şampuan, 250 ml',1900],['Şampuan, 1000 ml',5900],['Saç kremi, 250 ml',2350],['Saç kremi, 1000 ml',7000],['Hair Shield, 250 ml',2600]],
+ 'davines-oi':[['Şampuan, 280 ml',2300],['Şampuan, 500 ml',4000],['Hair Butter, 250 ml',4000],['OI Oil, 50 ml',2100],['OI Oil, 135 ml',4000],['All in One Milk, 50 ml',1400],['All in One Milk, 135 ml',2950],['Liquid Luster, 100 ml',1625],['Liquid Luster, 300 ml',4000]],
+ 'davines-purifying':[['Şampuan, 250 ml',2150],['Jel, 150 ml',3000]],
+ 'davines-rebalancing':[['Şampuan, 250 ml',2150],['Cleansing Treatment, 250 ml',3100]],
+ 'davines-calming':2150,
+ 'davines-energizing':[['Şampuan, 250 ml',2150],['Thickening Tonic, 100 ml',6050]],
+ 'davines-replumping':[['Şampuan, 250 ml',2150],['Hair Filler Superactive, 100 ml',2800]],
+ 'davines-nourishing':[['Şampuan, 250 ml',2150],['Hair Building Pak, 250 ml',4000],['Keratin Sealer, 100 ml',3450]],
+ 'davines-renewing':2150,
+ 'davines-detoxifying':2150,
+ 'proraso-tiras-sonrasi-losyon':[['100 ml',800],['Salon boyu',1750]],
+ 'proraso-tiras-sonrasi-nemlendirici':800,
+ 'proraso-primadopo':1750,
+ 'proraso-klasik-metal-set-ve-beard-kit':[['Klasik Metal Set',4000],['Beard Kit',2500]],
+ 'proraso-eau-de-cologne':1400
+};
 const tl=n=>String(n).replace(/\B(?=(\d{3})+$)/g,'.')+' TL';
-const urunFiyat=x=>{const f=x.id in URUN_FIYAT?URUN_FIYAT[x.id]:MARKA_FIYAT[x.marka];return f?(x.seri?'Her biri ':'')+tl(f):''};
-if(typeof module!=='undefined')module.exports={FIYAT,MARKA_FIYAT,URUN_FIYAT,tl,urunFiyat};
+const fiyatHam=x=>x.id in URUN_FIYAT?URUN_FIYAT[x.id]:MARKA_FIYAT[x.marka];
+// Listelerde ve ürün başlığında görünen tek satır; birden çok fiyat varsa en düşük ve en yüksek
+const urunFiyat=x=>{const f=fiyatHam(x);if(!f)return'';if(!Array.isArray(f))return(x.seri?'Her biri ':'')+tl(f);
+ const s=f.map(k=>k[1]),a=Math.min(...s),b=Math.max(...s);return a===b?tl(a):tl(a).replace(' TL','')+' – '+tl(b)};
+// Ürün sayfasındaki ayrıntılı liste
+const urunKalem=x=>{const f=fiyatHam(x);return Array.isArray(f)?f.map(([a,n])=>[a,tl(n)]):[]};
+if(typeof module!=='undefined')module.exports={FIYAT,MARKA_FIYAT,URUN_FIYAT,tl,urunFiyat,urunKalem};
